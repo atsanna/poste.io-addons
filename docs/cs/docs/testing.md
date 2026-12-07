@@ -277,7 +277,7 @@ tam napsány.
 S Dockerem, z repozitáře:
 
 ```bash
-docker build -f Dockerfile --build-arg POSTE_IO_VERSION=2.5.27 -t poste-addons-test .
+docker build -f Dockerfile --build-arg POSTE_IO_VERSION=2.5.28 -t poste-addons-test .
 sh tests/run.sh poste-addons-test
 ```
 

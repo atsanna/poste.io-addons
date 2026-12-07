@@ -4,16 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [3.0.1] - 2026-11-30
+## [3.0.1] - 2026-12-07
 
-Tested on Poste.io **2.5.27** (Pro #531 in production; open source #531 built
+Tested on Poste.io **2.5.28** (Pro #601 in production; open source #601 built
 and tested end to end in CI).
 
 ### Changed
-- Default and documented base version is 2.5.27. It follows 2.5.26, the
-  security update of Poste.io (PHP 8.2.35 → **8.4.28**); 2.5.27 changes
-  nothing the add-ons rely on. 2.5.26 was the default base on `main` for a
-  week and was not released on its own. The add-ons apply unchanged: same
+- Default and documented base version is 2.5.28. It follows 2.5.26, the
+  security update of Poste.io (PHP 8.2.35 → **8.4.28**), and 2.5.27. 2.5.26
+  and 2.5.27 were the default base on `main` and were not released on their
+  own: by the time the tests were green, Docker Hub had already replaced
+  their open source images with the next version. The add-ons apply unchanged: same
   Symfony 7.4 admin, same Z-Push configuration, same spam-learning scripts as
   2.5.24, and nothing in the add-ons depends on the PHP version. The SPF
   temperror workaround of the private build is still needed on 2.5.26.

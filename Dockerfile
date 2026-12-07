@@ -5,11 +5,11 @@
 # section to leave that add-on out, or run select-addons.sh (see
 # docs/en/docs/choosing-addons.md). See README.md and docs/en/docs/installation.md.
 #
-#   docker build -f Dockerfile --build-arg POSTE_IO_VERSION=2.5.27 -t my/poste.io:2.5.27 .
+#   docker build -f Dockerfile --build-arg POSTE_IO_VERSION=2.5.28 -t my/poste.io:2.5.28 .
 #
 # Requires Poste.io 2.5.24 or later (Symfony 7 admin; for an older one use release 2.0.1).
-# Tested with Poste.io 2.5.27 (Pro and open source). Since 2.5.20 the former "upstream-fixes" add-on is no longer needed: Poste.io adopted the fixes; for an older base use release 1.2.0.
-ARG POSTE_IO_VERSION=2.5.27
+# Tested with Poste.io 2.5.28 (Pro and open source). Since 2.5.20 the former "upstream-fixes" add-on is no longer needed: Poste.io adopted the fixes; for an older base use release 1.2.0.
+ARG POSTE_IO_VERSION=2.5.28
 FROM analogic/poste.io:${POSTE_IO_VERSION}
 ARG POSTE_IO_VERSION
 ENV POSTE_IO_VERSION="${POSTE_IO_VERSION}"
