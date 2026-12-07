@@ -394,8 +394,11 @@ z něj při otevření stránky), nejnovější nahoře: kdy, která úloha, co 
        s jejich zprávami, všechny zaškrtnuté (celá schránka), nebo jen některé
        z nich; a pokud chcete jen některé zprávy, filtr: přijato od / do (data
        tak, jak je počítá server, oba dny včetně), odesílatel obsahuje, předmět
-       obsahuje (na velikosti písmen nezáleží). Složky a filtr lze kombinovat,
-       například *jen Sent, odesílatel customer.com, od 1. do 7. října*;
+       obsahuje (na velikosti písmen nezáleží). Od Poste.io 2.5.26 Dovecot hledá
+       odesílatele a předmět fulltextovým vyhledáváním: shodují se celá slova
+       nebo začátek slova, ne libovolná část textu (*fatt* najde „Fattura“, *ttura*
+       ne). Složky a filtr lze kombinovat, například *jen Sent, odesílatel
+       customer.com, od 1. do 7. října*;
      - **jednotlivé zprávy**: zprávy ve snímku, nejnovější nahoře, 50 na
        stránku, s datem přijetí, složkou, odesílatelem a předmětem; vyberte
        složku nebo všechny, hledejte podle odesílatele nebo předmětu (na

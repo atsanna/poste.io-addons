@@ -27,6 +27,21 @@ and tested end to end in CI).
   second of any backup) showed no percent at all. The engine now asks for 4
   progress lines a second; the state is still saved at most every 3 seconds.
 
+### Tests
+- **2.5.27 turns Symfony's form CSRF protection back on** (its `fos_rest`
+  configuration no longer disables it for logged-in users). The add-ons'
+  forms keep working (they already carried their own tokens). But the
+  ActiveSync test deleted an address book by opening its delete link and
+  then posting "the first form" of the page it landed on: the mailbox's own
+  delete form, now valid, so bob's mailbox was deleted and the backup tests
+  that came after failed with it. The test now only opens the link, which
+  deletes on GET with its own token.
+- **2.5.26 turns on Dovecot's full-text search (fts_flatcurve)**: the sender
+  and subject filters of a restore now match words or the start of a word,
+  not any piece of text, so a subject "-s" matched "sent by alice". The test
+  of a filter starting with "-" (never taken as an option) uses a text no
+  word starts with; the backup page documents the new matching.
+
 ## [3.0.0] - 2026-11-16
 
 Tested on Poste.io **2.5.24** (Pro #425 in production; open source #425 built

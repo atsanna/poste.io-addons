@@ -172,7 +172,10 @@ def stale_checks():
         dl = [l for l in ADMIN.links(f"/admin/box/{b}") if "/addressbook/" in l and "/delete" in l]
         if not dl:
             break
-        ADMIN.submit(dl[0], {})
+        # the delete link carries its CSRF token and deletes on GET; submitting
+        # "the first form" of the page it lands on would post the mailbox's own
+        # delete form (since 2.5.27 Symfony's form CSRF is on, so that post is valid)
+        ADMIN.get(dl[0])
     q = "select count(*) from addressbooks where principaluri='principals/%s'" % b
     check("all of bob's address books deleted in the admin", sql(q) == "0", sql(q))
     # since 2.5.24 Poste.io recreates an empty "Contacts" at the next DAV access:

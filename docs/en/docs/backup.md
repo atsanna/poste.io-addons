@@ -405,7 +405,10 @@ from it when the page opens), newest first: when, which job, what it holds
        or only some of them; and, if you want only some messages, a filter:
        received from / to (the dates as the server counts them, both days
        included), the sender contains, the subject contains (case does not
-       matter). Folders and filter go together, for example *only Sent,
+       matter). Since Poste.io 2.5.26 Dovecot searches the sender and the
+       subject with its full-text search: they match whole words or the
+       start of a word, not any piece of text (*fatt* finds "Fattura", *ttura*
+       does not). Folders and filter go together, for example *only Sent,
        sender customer.com, from 1 to 7 October*;
      - **single messages**: the messages of the snapshot, newest first, 50 a
        page, with the date received, the folder, the sender and the subject;

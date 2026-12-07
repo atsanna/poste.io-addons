@@ -901,7 +901,10 @@ n0 = task_ids()
 restore_post(E["ALICE"], {"target": E["CAROL"], "name": "By subject", "subject": "RESTORE me"})
 restore_post(E["ALICE"], {"target": E["CAROL"], "name": "Until January 2020", "until": "2020-01-31"})
 restore_post(E["ALICE"], {"target": E["CAROL"], "name": "Late January 2020", "since": "2020-01-16", "until": "2020-01-31"})
-restore_post(E["ALICE"], {"target": E["CAROL"], "name": "Dash", "subject": "-s"})
+# since 2.5.26 Dovecot searches with full-text search (fts_flatcurve): words,
+# by prefix, so "-s" would match "sent by alice"; a text no word starts with
+# still proves that a leading "-" is never taken as an option
+restore_post(E["ALICE"], {"target": E["CAROL"], "name": "Dash", "subject": "-qzxv"})
 done = run_tasks(n0, 4)
 notes = [t.get("note") or t.get("error") for t in done]
 old = [l for l in sh(["grep", "-rl", "old-one@example.net", carol_home + "/Maildir"]).stdout.split("\n") if "/.Until January 2020." in l and re.search(r"/(cur|new)/", l)]
