@@ -27,6 +27,19 @@ and tested end to end in CI).
   seconds: with 1 a second, a backup shorter than a second (or the first
   second of any backup) showed no percent at all. The engine now asks for 4
   progress lines a second; the state is still saved at most every 3 seconds.
+- **Backup: on 2.5.28 the webmail's database and the phones' states were
+  left out.** 2.5.28 runs the webmail and Z-Push as their own users and makes
+  `/data/roundcube` and `/data/zpush` readable by them only, at every start.
+  The backups run as the user mail, could not get in, and skipped the
+  webmail's database without a word. The add-on's start script now gives
+  these two folders the group mail, read and enter only (the owners keep
+  writing, nobody else gets in). If such a folder is closed anyway, the
+  backup now stops with an error instead of going out without the database.
+- **ActiveSync Logs: on 2.5.28 the page showed no logs.** Z-Push now runs as
+  the user `zpush`, and `/data/log/z-push` became `zpush:zpush 0750`. The
+  add-on's start script gives the folder the group mail (read only), and the
+  log rotation follows the owner of the folder (`zpush`, or `www-data` on
+  older versions).
 
 ### Tests
 - **2.5.27 turns Symfony's form CSRF protection back on** (its `fos_rest`

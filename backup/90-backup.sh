@@ -57,3 +57,20 @@ runuser -u mail -- sh -c '
             mv "$D/settings/restic.key.new" "$D/settings/restic.key"
     fi
 ' || refuse "cannot prepare $D as the user mail"
+
+# Since 2.5.28 the webmail and Z-Push run as their own users, and Poste.io's
+# start scripts make /data/roundcube (roundcube) and /data/zpush (zpush) 0750
+# at every start: the backups (user mail) could no longer read the webmail's
+# database and the phones' states, and they went out without them. Their group
+# becomes mail, read and enter only (the owners keep writing, nobody else gets
+# in). In /data/zpush the files too, and new ones keep the group (setgid).
+R=/data/roundcube
+if [ -d "$R" ] && [ ! -L "$R" ]; then
+    chgrp mail "$R" && chmod 0750 "$R"
+fi
+Z=/data/zpush
+if [ -d "$Z" ] && [ ! -L "$Z" ]; then
+    find "$Z" \( -type d -o -type f \) -exec chgrp -h mail {} + &&
+        find "$Z" -type d -exec chmod g+rxs,g-w,o-rwx {} + &&
+        find "$Z" -type f -exec chmod g+r,g-w {} +
+fi

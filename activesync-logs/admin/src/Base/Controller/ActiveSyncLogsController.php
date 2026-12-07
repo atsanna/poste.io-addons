@@ -12,8 +12,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * ActiveSync (Z-Push) logs: read them, and configure their rotation.
  *
- * The logs belong to Z-Push (www-data, 0644) and Poste.io gives them back to
- * www-data at every start: the admin (user mail) can read them, not clear them.
+ * The logs belong to Z-Push (0644; user zpush since Poste.io 2.5.28, www-data
+ * before) and Poste.io gives them back to it at every start: the admin (user
+ * mail) can read them, not clear them. Since 2.5.28 their folder is 0750: the
+ * add-on's start script gives it the group mail.
  */
 #[Route(path: '/activesync-logs')]
 #[IsGranted('ROLE_SUPER_ADMIN')]

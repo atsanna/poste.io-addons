@@ -1234,6 +1234,12 @@ final class Engine
         foreach (['users.db' => '/data/users.db', 'dav.db' => '/data/dav.db', 'roundcube.db' => '/data/roundcube/roundcube.db',
                   'index.db' => Index::PATH] as $name => $src) {
             if (!is_file($src) || is_link($src)) {
+                // a folder that is there but closed to us hides the database: never
+                // a backup without it in silence
+                if ($name !== 'index.db' && is_dir(dirname($src)) && !is_executable(dirname($src))) {
+                    $err = 'cannot read ' . dirname($src) . ' (permissions): restart the container';
+                    return false;
+                }
                 continue;
             }
             $dst = Store::STAGING . '/' . $name;

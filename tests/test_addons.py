@@ -3,7 +3,7 @@ add-ons, plus the spam learning of the base image (fixes adopted upstream in
 Poste.io 2.5.20), run inside a test container by run.sh. An add-on that is not
 in the image is reported as SKIP. Every check prints PASS or FAIL with what it
 found; the exit code is the number of failures."""
-import imaplib, os, pwd, re, ssl, stat, subprocess, sys, time, urllib.parse
+import grp, imaplib, os, pwd, re, ssl, stat, subprocess, sys, time, urllib.parse
 sys.path.insert(0, "/tests")
 from panel import Panel, env
 
@@ -306,8 +306,9 @@ def activesync_logs():
     gen = "/usr/local/bin/activesync-logs-logrotate"
     log, errlog = "/data/log/z-push/z-push.log", "/data/log/z-push/z-push-error.log"
     read = lambda f: open(f).read() if os.path.exists(f) else ""
-    www = int(sh("id -u www-data"))
-    owner = lambda p: "%o %s" % (stat.S_IMODE(os.stat(p).st_mode), "www-data" if os.stat(p).st_uid == www else os.stat(p).st_uid)
+    # the user Z-Push writes as: zpush since Poste.io 2.5.28, www-data before
+    zuser = pwd.getpwuid(os.stat("/data/log/z-push").st_uid).pw_name
+    owner = lambda p: "%o %s" % (stat.S_IMODE(os.stat(p).st_mode), pwd.getpwuid(os.stat(p).st_uid).pw_name)
     text_of = lambda html: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
 
     url, html = ADMIN.get("/admin/")
@@ -318,9 +319,9 @@ def activesync_logs():
           mode(os.path.dirname(conf)) if os.path.isdir(os.path.dirname(conf)) else "missing")
     text = read(rule)
     body = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("#"))   # the comments mention copytruncate
-    check("default rotation rule: both Z-Push logs weekly, 4 copies, as www-data",
-          body.count("weekly") == 2 and body.count("rotate 4") == 2 and body.count("su www-data www-data") == 2
-          and body.count("create 0644 www-data www-data") == 2 and "copytruncate" not in body,
+    check("default rotation rule: both Z-Push logs weekly, 4 copies, as Z-Push's user (%s)" % zuser,
+          body.count("weekly") == 2 and body.count("rotate 4") == 2 and body.count("su %s %s" % (zuser, zuser)) == 2
+          and body.count("create 0644 %s %s" % (zuser, zuser)) == 2 and "copytruncate" not in body,
           re.findall(r"^\s+(weekly|rotate .*|su .*)$", text, re.M))
     check("the rule is rewritten by root at 00:00, before logrotate", "0 0 * * * root " + gen in read("/etc/cron.d/activesync-logs-logrotate"),
           read("/etc/cron.d/activesync-logs-logrotate").strip()[-60:])
@@ -329,7 +330,12 @@ def activesync_logs():
     sync = "https://localhost/Microsoft-Server-ActiveSync?Cmd=FolderSync&User=%s&DeviceId=LOGTEST1&DeviceType=TestPhone" % E["BOB"]
     subprocess.run(["curl", "-sk", "-m", "90", "-o", "/dev/null", "-u", E["BOB"] + ":wrong-" + E["PB"], "-X", "POST",
                     "-H", "MS-ASProtocolVersion: 14.0", "-H", "Content-Type: application/vnd.ms-sync.wbxml", sync])
-    check("Z-Push logs stay www-data 0644", os.path.exists(log) and owner(log) == "644 www-data", owner(log) if os.path.exists(log) else "missing")
+    check("Z-Push logs stay %s 0644" % zuser, os.path.exists(log) and owner(log) == "644 " + zuser, owner(log) if os.path.exists(log) else "missing")
+    lg = os.stat("/data/log/z-push")
+    states_closed = not os.path.isdir("/data/zpush") or stat.S_IMODE(os.stat("/data/zpush").st_mode) & 0o007 == 0
+    check("the admin (group mail) can enter the Z-Push log folder, not the device states",
+          grp.getgrgid(lg.st_gid).gr_name == "mail" and stat.S_IMODE(lg.st_mode) & 0o050 == 0o050 and states_closed,
+          (grp.getgrgid(lg.st_gid).gr_name, "%o" % stat.S_IMODE(lg.st_mode), states_closed))
     url, html = ADMIN.get(page + "?level=error&account=" + E["BOB"])
     row = first_row(html)
     check("a wrong ActiveSync password is shown as an error, with its account",
@@ -399,8 +405,8 @@ def activesync_logs():
     form_post(page, "/rotation", {"enabled": "1", "zpush_every": "weekly", "errors_every": "weekly", "keep": "4"})
     sh(gen)
     out = subprocess.run("logrotate -f -s /tmp/logrotate-aslogs.test %s" % rule, shell=True, capture_output=True, text=True)
-    check("forced rotation: no error, z-push.log.1 kept, z-push.log recreated 0644 owned by www-data",
-          out.returncode == 0 and not out.stderr.strip() and os.path.exists(log + ".1") and os.path.exists(log) and owner(log) == "644 www-data",
+    check("forced rotation: no error, z-push.log.1 kept, z-push.log recreated 0644 owned by Z-Push's user",
+          out.returncode == 0 and not out.stderr.strip() and os.path.exists(log + ".1") and os.path.exists(log) and owner(log) == "644 " + zuser,
           (out.returncode, out.stderr.strip()[:120], os.path.exists(log + ".1"), owner(log) if os.path.exists(log) else "missing"))
     subprocess.run(["curl", "-sk", "-m", "60", "-o", "/dev/null", "-u", E["ALICE"] + ":" + E["PA"], "-X", "OPTIONS",
                     "https://localhost/Microsoft-Server-ActiveSync"])
