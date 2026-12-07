@@ -55,6 +55,10 @@ and tested end to end in CI).
   not any piece of text, so a subject "-s" matched "sent by alice". The test
   of a filter starting with "-" (never taken as an option) uses a text no
   word starts with; the backup page documents the new matching.
+- The full-text index of 2.5.26 lives in the Maildir and holds the words of
+  the messages: the backup test that looked for its test message by text
+  could pick an index file, which changes after the backup, and then find
+  the restored copy "not identical". It now takes message files only.
 
 ## [3.0.0] - 2026-11-16
 

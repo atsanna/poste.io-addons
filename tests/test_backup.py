@@ -331,7 +331,10 @@ for box in ("redir", "gone"):
     sh(["runuser", "-u", "mail", "--", "php", "/opt/admin/bin/console", "email:create", "-q", "%s@%s" % (box, E["ALICE"].split("@")[1]), "pw-" + box + "-x7Kq2", box])
 sh(["sqlite3", "/data/users.db", "UPDATE users SET redirectOnly = 1, redirectTo = '%s' WHERE address = 'redir@%s';" % (E["ALICE"], E["ALICE"].split("@")[1])])
 sh(["doveadm", "save", "-u", "gone@" + E["ALICE"].split("@")[1]], input="From: x@example.net\r\nTo: gone\r\nSubject: gone mail\r\nMessage-ID: <gone-mail@example.net>\r\n\r\ngone\r\n")
-alice_msg = sh(["grep", "-rl", "restore-me@example.net", "%s/%s/Maildir" % (dom, E["ALICE"].split("@")[0])]).stdout.split("\n")[0]
+# message files only: since 2.5.26 the full-text index (fts-flatcurve) lives in the
+# Maildir too and holds the same words, and it changes after the backup
+alice_msg = ([l for l in sh(["grep", "-rl", "restore-me@example.net", "%s/%s/Maildir" % (dom, E["ALICE"].split("@")[0])]).stdout.split("\n")
+              if re.search(r"/(cur|new)/[^/]+$", l)] or [""])[0]
 check("test data in place (message, DKIM files, redis dump)", alice_msg != "" and os.path.exists("/data/redis/dump.rdb"), alice_msg[-50:])
 
 sched = {"every": "month", "monthday": "28", "hour": "3", "minute": "17", "weekday": "1"}
