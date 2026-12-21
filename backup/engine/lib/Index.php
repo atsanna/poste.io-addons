@@ -33,6 +33,9 @@ final class Index
 
     // ------------------------------------------------------------- the index (engine)
 
+    /** Poste.io's hidden folder of the deleted messages (2.5.29, undelete). */
+    const EXPUNGED = '.EXPUNGED';
+
     /** The index, made if missing. */
     public static function open(): \PDO
     {
@@ -138,7 +141,10 @@ final class Index
         if ($home === null || !is_dir($maildir) || is_link($maildir)) {
             throw new \RuntimeException('its Maildir is not found');
         }
-        // its folders: the inbox (cur, new) and every ".Name" folder
+        // its folders: the inbox (cur, new) and every ".Name" folder, but
+        // .EXPUNGED: since 2.5.29 a deleted message waits there 30 days for an
+        // undelete (Dovecot's lazy_expunge, hidden from the mail programs); for
+        // the list it is gone, as it is for its owner
         $top = @scandir($maildir);
         if ($top === false) {
             // an incomplete list would mark messages as gone: nothing changes for this mailbox
@@ -146,7 +152,8 @@ final class Index
         }
         $subs = ['cur', 'new'];
         foreach ($top as $e) {
-            if ($e !== '.' && $e !== '..' && $e[0] === '.' && is_dir("$maildir/$e") && !is_link("$maildir/$e")) {
+            if ($e !== '.' && $e !== '..' && $e[0] === '.' && $e !== self::EXPUNGED
+                && is_dir("$maildir/$e") && !is_link("$maildir/$e")) {
                 array_push($subs, "$e/cur", "$e/new");
             }
         }

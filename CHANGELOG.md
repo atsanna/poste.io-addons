@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [3.0.2] - 2026-12-21
+
+Tested on Poste.io **2.5.29** (Pro in production; open source built and
+tested end to end in CI). 2.5.30 is in Poste.io's changelog but no image
+of it is published: its only change (deleting for good on servers with a
+Dovecot namespace prefix) does not touch the add-ons.
+
+### Changed
+- Default and documented base version is 2.5.29 (security updates, PHP
+  8.4.29, Symfony 7.4.27, Haraka 3.5.4, undelete of deleted mail). The SPF
+  temperror workaround of the private build is still needed on 2.5.29.
+
+### Fixed
+- **Backup: on 2.5.29 a deleted message stayed in the list of the
+  messages.** 2.5.29 keeps deleted mail for 30 days in a hidden folder
+  (`.EXPUNGED`, Dovecot's lazy_expunge) for an undelete. The list of the
+  messages read it as any other folder, so a deleted message was never
+  marked as gone, and never cleaned. That folder is now left out: for the
+  list the message is gone, as it is for its owner.
+
 ## [3.0.1] - 2026-12-07
 
 Tested on Poste.io **2.5.28** (Pro #601 in production; open source #601 built
