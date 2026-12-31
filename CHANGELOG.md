@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [3.0.3] - 2026-12-31
+
+Tested on Poste.io **2.5.31** (open source built and tested end to end;
+Pro tested locally). 2.5.30 and 2.5.31 came out on the same day: 2.5.31
+includes everything in 2.5.30, so the base goes straight to 2.5.31.
+
+### Changed
+- Default and documented base version is 2.5.31 (2.5.30: security updates,
+  Haraka 3.6.0, twig 3.32.1, SMTP hardening, quarantine bulk actions,
+  permanent delete with a namespace prefix; 2.5.31: Haraka 3.6.1, STARTTLS
+  and AUTH fixes, outbound delivery fixes). The SPF temperror workaround of
+  the private build is still needed on 2.5.31.
+
 ## [3.0.2] - 2026-12-21
 
 Tested on Poste.io **2.5.29** (Pro in production; open source built and
